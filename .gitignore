@@ -1,0 +1,75 @@
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/data
+data/
+.data/
+/.data
+build/
+*.log
+
+# Android
+android/.gradle/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/local.properties
+android/**/GeneratedPluginRegistrant.java
+android/key.properties
+*.jks
+
+# iOS (for future)
+ios/.symlinks/
+ios/Pods/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/.generated/
+ios/Flutter/Generated.xcconfig
+ios/Runner/GeneratedPluginRegistrant.*
+
+# ML Training
+ml_training/__pycache__/
+ml_training/*.pyc
+ml_training/.ipynb_checkpoints/
+*.h5
+*.keras
+*.tflite
+!assets/models/*.tflite
+
+# Data
+data/raw/
+data/processed/
+!data/.gitkeep
+
+# Models (generated)
+models/
+!models/.gitkeep
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment
+.env
+.venv/
+venv/
+env/
+*.env.local
+
+# Temporary
+*.tmp
+*.temp
+.cache/
