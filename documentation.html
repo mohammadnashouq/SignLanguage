@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArSL Translator - Technical Documentation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600&display=swap');
+        
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1a2332;
+            --bg-code: #0d1117;
+            --accent-primary: #00d4aa;
+            --accent-secondary: #7c3aed;
+            --accent-tertiary: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #1e293b;
+            --gradient-1: linear-gradient(135deg, #00d4aa 0%, #7c3aed 100%);
+            --gradient-2: linear-gradient(135deg, #7c3aed 0%, #f59e0b 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        
+        /* Background Effects */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bg-gradient::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 20%, rgba(0, 212, 170, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 80%, rgba(124, 58, 237, 0.08) 0%, transparent 40%);
+            animation: rotate 60s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 14, 23, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            padding: 1rem 2rem;
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-links a:hover {
+            color: var(--accent-primary);
+        }
+        
+        /* Main Content */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 8rem 2rem 4rem;
+        }
+        
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            margin-bottom: 4rem;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        
+        .hero .arabic-title {
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            font-size: 2rem;
+            color: var(--accent-tertiary);
+            direction: rtl;
+            margin-bottom: 1rem;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 212, 170, 0.1);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Section Styling */
+        section {
+            margin-bottom: 4rem;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        h2 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin: 2rem 0 1rem;
+        }
+        
+        h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 1.5rem 0 0.75rem;
+        }
+        
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        /* Code Blocks */
+        pre {
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-primary);
+        }
+        
+        pre code {
+            color: var(--text-primary);
+        }
+        
+        .code-label {
+            display: inline-block;
+            background: var(--accent-secondary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Architecture Diagram */
+        .architecture-diagram {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .diagram-flow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            padding: 2rem;
+        }
+        
+        .diagram-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            min-width: 150px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .diagram-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.3);
+        }
+        
+        .diagram-box.highlight {
+            border-color: var(--accent-secondary);
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(0, 212, 170, 0.1));
+        }
+        
+        .diagram-arrow {
+            font-size: 1.5rem;
+            color: var(--accent-primary);
+        }
+        
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background: var(--bg-secondary);
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: rgba(0, 212, 170, 0.05);
+        }
+        
+        /* Lists */
+        ul, ol {
+            padding-left: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        li {
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        li strong {
+            color: var(--text-primary);
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+        
+        .badge-success {
+            background: rgba(0, 212, 170, 0.2);
+            color: var(--accent-primary);
+        }
+        
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-tertiary);
+        }
+        
+        .badge-info {
+            background: rgba(124, 58, 237, 0.2);
+            color: var(--accent-secondary);
+        }
+        
+        /* Arabic Letters Grid */
+        .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 0.75rem;
+            padding: 1rem;
+        }
+        
+        .letter-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            font-size: 1.5rem;
+            direction: rtl;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        
+        .letter-item:hover {
+            transform: scale(1.1);
+            background: rgba(0, 212, 170, 0.1);
+            border-color: var(--accent-primary);
+        }
+        
+        /* State Machine */
+        .state-machine {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+        
+        .state-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-width: 180px;
+            text-align: center;
+        }
+        
+        .state-box.active {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.2);
+        }
+        
+        .state-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .state-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Highlight */
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(124, 58, 237, 0.1));
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .highlight-box.warning {
+            border-left-color: var(--accent-tertiary);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(124, 58, 237, 0.05));
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gradient-1);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-left: 1.5rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            border: 3px solid var(--bg-primary);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .diagram-flow {
+                flex-direction: column;
+            }
+        }
+
+        /* Syntax Highlighting */
+        .keyword { color: #c678dd; }
+        .string { color: #98c379; }
+        .number { color: #d19a66; }
+        .comment { color: #5c6370; font-style: italic; }
+        .function { color: #61afef; }
+        .class { color: #e5c07b; }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    
+    <nav>
+        <div class="nav-container">
+            <div class="logo">ArSL Translator</div>
+            <ul class="nav-links">
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#ai-model">AI Model</a></li>
+                <li><a href="#flutter-app">Flutter App</a></li>
+                <li><a href="#pipeline">Pipeline</a></li>
+                <li><a href="#issues">Known Issues</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="arabic-title">مترجم لغة الإشارة العربية</div>
+            <h1>Arabic Sign Language Translator</h1>
+            <p class="subtitle">
+                A comprehensive offline Android application that translates Arabic Sign Language (ArSL) 
+                to text in real-time using AI and computer vision, powered by MediaPipe and TensorFlow Lite.
+            </p>
+            <div>
+                <span class="badge badge-success">Offline</span>
+                <span class="badge badge-info">Real-time</span>
+                <span class="badge badge-warning">On-device AI</span>
+            </div>
+        </section>
+        
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">54,049</div>
+                <div class="stat-label">Training Images</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">32</div>
+                <div class="stat-label">Arabic Letters/Signs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">97.3%</div>
+                <div class="stat-label">Validation Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">120 KB</div>
+                <div class="stat-label">Model Size (quantized)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">100</div>
+                <div class="stat-label">Training Epochs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">Float16</div>
+                <div class="stat-label">Quantization</div>
+            </div>
+        </div>
+
+        <!-- Overview Section -->
+        <section id="overview">
+            <div class="section-header">
+                <div class="section-icon">📱</div>
+                <h2>System Overview</h2>
+            </div>
+            
+            <div class="card">
+                <h3>What is ArSL Translator?</h3>
+                <p>
+                    ArSL Translator is an edge-device application that runs entirely on Android smartphones. 
+                    It uses the phone's camera to capture hand gestures representing Arabic Sign Language 
+                    and translates them to Arabic text in real-time. The entire system works <strong>completely offline</strong> 
+                    after installation—no internet connection is required.
+                </p>
+                
+                <h4>Key Features</h4>
+                <ul>
+                    <li><strong>Offline Operation:</strong> All AI processing happens on the device</li>
+                    <li><strong>Real-time Translation:</strong> Processes camera frames at approximately 30 FPS</li>
+                    <li><strong>32 Arabic Signs:</strong> Supports all Arabic letters plus special characters (ال، لا)</li>
+                    <li><strong>Stability-Based Deduplication:</strong> Converts continuous frame predictions to discrete letters</li>
+                    <li><strong>Lightweight Model:</strong> Only 120 KB for the quantized TFLite model</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Architecture Section -->
+        <section id="architecture">
+            <div class="section-header">
+                <div class="section-icon">🏗️</div>
+                <h2>System Architecture</h2>
+            </div>
+            
+            <div class="architecture-diagram">
+                <h3>Processing Pipeline</h3>
+                <div class="diagram-flow">
+                    <div class="diagram-box">
+                        📷 Camera<br>
+                        <small>YUV420 Frames</small>
+                    </div>
+                    <span class="diagram-arrow">→</span>
+                    <div class="diagram-box highlight">
+                        ✋ MediaPipe<br>
+                        <small>Hand Landmarker</small>
+                    </div>
+                    <span class="diagram-arrow">→</span>
+                    <div class="diagram-box">
+                        📐 Normalization<br>
+                        <small>63 Features</small>
+                    </div>
+                    <span class="diagram-arrow">→</span>
+                    <div class="diagram-box highlight">
+                        🧠 TFLite<br>
+                        <small>Classifier</small>
+                    </div>
+                    <span class="diagram-arrow">→</span>
+                    <div class="diagram-box">
+                        🔄 Deduplication<br>
+                        <small>State Machine</small>
+                    </div>
+                    <span class="diagram-arrow">→</span>
+                    <div class="diagram-box">
+                        📝 Text Output<br>
+                        <small>Arabic RTL</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h4>1. Camera Service</h4>
+                    <p>Captures frames from the device camera in YUV420 format at medium resolution (typically 480p) for optimal balance between quality and processing speed.</p>
+                    <span class="code-label">Flutter/Dart</span>
+                    <pre><code>CameraController(
+  selectedCamera,
+  ResolutionPreset.medium,
+  enableAudio: false,
+  imageFormatGroup: ImageFormatGroup.yuv420,
+)</code></pre>
+                </div>
+                
+                <div class="card">
+                    <h4>2. Hand Detection</h4>
+                    <p>Uses MediaPipe Hand Landmarker to detect hands and extract 21 3D landmarks per hand. Supports GPU acceleration with CPU fallback.</p>
+                    <span class="code-label">MediaPipe</span>
+                    <pre><code>HandLandmarkerPlugin.create(
+  numHands: 1,
+  minHandDetectionConfidence: 0.3,
+  delegate: HandLandmarkerDelegate.gpu,
+)</code></pre>
+                </div>
+                
+                <div class="card">
+                    <h4>3. Feature Normalization</h4>
+                    <p>Normalizes the 21 landmarks (63 values) relative to the wrist position and scales by the distance to the middle finger MCP joint.</p>
+                    <span class="code-label">Normalization</span>
+                    <pre><code>// Center at wrist (landmark 0)
+landmarks_normalized = landmarks - wrist
+
+// Scale by middle finger MCP distance
+scale = distance(wrist, landmarks[9])
+landmarks_normalized /= scale</code></pre>
+                </div>
+                
+                <div class="card">
+                    <h4>4. TFLite Classification</h4>
+                    <p>Runs the trained neural network to classify the normalized landmarks into one of 32 Arabic sign classes.</p>
+                    <span class="code-label">TensorFlow Lite</span>
+                    <pre><code>// Input: [1, 63] float tensor
+// Output: [1, 32] probability distribution
+_interpreter.run(inputBuffer, outputBuffer)</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Model Section -->
+        <section id="ai-model">
+            <div class="section-header">
+                <div class="section-icon">🧠</div>
+                <h2>AI Model Details</h2>
+            </div>
+            
+            <div class="card">
+                <h3>Model Architecture</h3>
+                <p>
+                    The classification model is a dense neural network (Multi-Layer Perceptron) specifically designed 
+                    for hand landmark classification. It takes 63 features (21 landmarks × 3 coordinates) as input 
+                    and outputs probabilities for 32 Arabic sign classes.
+                </p>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Layer</th>
+                            <th>Output Shape</th>
+                            <th>Parameters</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Input</td>
+                            <td>(batch, 63)</td>
+                            <td>0</td>
+                            <td>21 landmarks × 3 coords (x, y, z)</td>
+                        </tr>
+                        <tr>
+                            <td>Dense + BatchNorm + ReLU + Dropout</td>
+                            <td>(batch, 256)</td>
+                            <td>~16K</td>
+                            <td>L2 regularization, 30% dropout</td>
+                        </tr>
+                        <tr>
+                            <td>Dense + BatchNorm + ReLU + Dropout</td>
+                            <td>(batch, 128)</td>
+                            <td>~33K</td>
+                            <td>L2 regularization, 30% dropout</td>
+                        </tr>
+                        <tr>
+                            <td>Dense + BatchNorm + ReLU + Dropout</td>
+                            <td>(batch, 64)</td>
+                            <td>~8K</td>
+                            <td>L2 regularization, 15% dropout</td>
+                        </tr>
+                        <tr>
+                            <td>Output (Softmax)</td>
+                            <td>(batch, 32)</td>
+                            <td>~2K</td>
+                            <td>32 Arabic sign classes</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h3>Training Details</h3>
+                
+                <div class="card-grid">
+                    <div class="highlight-box">
+                        <h4>Dataset</h4>
+                        <ul>
+                            <li><strong>Source:</strong> Kaggle ArSL Dataset</li>
+                            <li><strong>Raw Images:</strong> 54,049 images</li>
+                            <li><strong>Classes:</strong> 32 Arabic letters/signs</li>
+                            <li><strong>Preprocessing:</strong> MediaPipe hand landmark extraction</li>
+                            <li><strong>Train/Val Split:</strong> 80% / 20%</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="highlight-box">
+                        <h4>Training Configuration</h4>
+                        <ul>
+                            <li><strong>Framework:</strong> Keras 3 / TensorFlow 2.16</li>
+                            <li><strong>Optimizer:</strong> Adam (lr=0.001)</li>
+                            <li><strong>Batch Size:</strong> 32</li>
+                            <li><strong>Epochs:</strong> 100</li>
+                            <li><strong>Early Stopping:</strong> Patience 15 epochs</li>
+                            <li><strong>Learning Rate Reduction:</strong> Factor 0.5, Patience 5</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h4>Data Augmentation</h4>
+                <p>The following augmentations were applied to increase dataset robustness:</p>
+                <ul>
+                    <li><strong>Horizontal Flip:</strong> Mirror the hand landmarks (x-axis)</li>
+                    <li><strong>Rotation:</strong> ±10° rotations in the XY plane</li>
+                    <li><strong>Noise:</strong> Gaussian noise with σ=0.02</li>
+                </ul>
+                <p>Augmentation increased the effective dataset size by 5× (from ~43K to ~215K samples after filtering).</p>
+            </div>
+            
+            <div class="card">
+                <h3>Training Results</h3>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Final Value</th>
+                            <th>Best Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Training Accuracy</td>
+                            <td>91.98%</td>
+                            <td>92.03%</td>
+                        </tr>
+                        <tr>
+                            <td>Validation Accuracy</td>
+                            <td>97.25%</td>
+                            <td>97.30%</td>
+                        </tr>
+                        <tr>
+                            <td>Training Loss</td>
+                            <td>0.354</td>
+                            <td>0.354</td>
+                        </tr>
+                        <tr>
+                            <td>Validation Loss</td>
+                            <td>0.200</td>
+                            <td>0.200</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="highlight-box">
+                    <p>
+                        <strong>Note:</strong> The higher validation accuracy compared to training accuracy indicates 
+                        the model generalizes well and the dropout/regularization is effectively preventing overfitting.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Model Quantization</h3>
+                <p>
+                    The trained Keras model is converted to TensorFlow Lite format with <strong>Float16 quantization</strong> 
+                    for efficient on-device inference.
+                </p>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Original Keras Model</td>
+                            <td>~500 KB (.keras)</td>
+                        </tr>
+                        <tr>
+                            <td>TFLite Model (Float16)</td>
+                            <td>120 KB (.tflite)</td>
+                        </tr>
+                        <tr>
+                            <td>Quantization Type</td>
+                            <td>Float16</td>
+                        </tr>
+                        <tr>
+                            <td>Input Shape</td>
+                            <td>[1, 63] float32</td>
+                        </tr>
+                        <tr>
+                            <td>Output Shape</td>
+                            <td>[1, 32] float32</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <span class="code-label">TFLite Conversion</span>
+                <pre><code># Float16 quantization
+converter = tf.lite.TFLiteConverter.from_saved_model(saved_model_dir)
+converter.optimizations = [tf.lite.Optimize.DEFAULT]
+converter.target_spec.supported_types = [tf.float16]
+tflite_model = converter.convert()</code></pre>
+            </div>
+            
+            <div class="card">
+                <h3>Supported Arabic Signs</h3>
+                <p>The model recognizes the following 32 Arabic letters and special characters:</p>
+                <div class="letters-grid">
+                    <div class="letter-item">ع</div>
+                    <div class="letter-item">ال</div>
+                    <div class="letter-item">ا</div>
+                    <div class="letter-item">ب</div>
+                    <div class="letter-item">د</div>
+                    <div class="letter-item">ظ</div>
+                    <div class="letter-item">ض</div>
+                    <div class="letter-item">ف</div>
+                    <div class="letter-item">ق</div>
+                    <div class="letter-item">غ</div>
+                    <div class="letter-item">ه</div>
+                    <div class="letter-item">ح</div>
+                    <div class="letter-item">ج</div>
+                    <div class="letter-item">ك</div>
+                    <div class="letter-item">خ</div>
+                    <div class="letter-item">لا</div>
+                    <div class="letter-item">ل</div>
+                    <div class="letter-item">م</div>
+                    <div class="letter-item">ن</div>
+                    <div class="letter-item">ر</div>
+                    <div class="letter-item">ص</div>
+                    <div class="letter-item">س</div>
+                    <div class="letter-item">ش</div>
+                    <div class="letter-item">ت</div>
+                    <div class="letter-item">ط</div>
+                    <div class="letter-item">ث</div>
+                    <div class="letter-item">ذ</div>
+                    <div class="letter-item">ة</div>
+                    <div class="letter-item">و</div>
+                    <div class="letter-item">ي</div>
+                    <div class="letter-item">ى</div>
+                    <div class="letter-item">ز</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flutter App Section -->
+        <section id="flutter-app">
+            <div class="section-header">
+                <div class="section-icon">📱</div>
+                <h2>Flutter Application</h2>
+            </div>
+            
+            <div class="card">
+                <h3>Project Structure</h3>
+                <pre><code>SignLanguage/
+├── lib/
+│   ├── main.dart                 # App entry point
+│   ├── models/
+│   │   ├── sign_result.dart      # Prediction result model
+│   │   └── recognition_state.dart # State machine definitions
+│   ├── screens/
+│   │   └── camera_screen.dart    # Main camera UI
+│   ├── services/
+│   │   ├── camera_service.dart   # Camera handling
+│   │   ├── hand_detector_service.dart  # MediaPipe integration
+│   │   ├── classifier_service.dart     # TFLite inference
+│   │   └── deduplication_service.dart  # Frame-to-letter conversion
+│   └── widgets/
+│       └── text_display.dart     # Arabic RTL text display
+├── assets/
+│   └── models/
+│       ├── arsl_model.tflite     # Quantized classifier
+│       ├── labels.txt            # Class labels (Arabic)
+│       └── hand_landmarker.task  # MediaPipe model
+├── ml_training/
+│   ├── data_preprocessing.py     # Landmark extraction
+│   ├── train_model.py           # Model training
+│   └── export_tflite.py         # TFLite conversion
+└── pubspec.yaml                 # Dependencies</code></pre>
+            </div>
+            
+            <div class="card">
+                <h3>Key Dependencies</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Version</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>camera</code></td>
+                            <td>^0.11.3</td>
+                            <td>Camera access and frame streaming</td>
+                        </tr>
+                        <tr>
+                            <td><code>hand_landmarker</code></td>
+                            <td>^2.2.0</td>
+                            <td>MediaPipe Hand Landmarker wrapper</td>
+                        </tr>
+                        <tr>
+                            <td><code>tflite_flutter</code></td>
+                            <td>^0.12.1</td>
+                            <td>TensorFlow Lite runtime</td>
+                        </tr>
+                        <tr>
+                            <td><code>provider</code></td>
+                            <td>^6.0.5</td>
+                            <td>State management</td>
+                        </tr>
+                        <tr>
+                            <td><code>permission_handler</code></td>
+                            <td>^11.0.1</td>
+                            <td>Runtime permissions</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h3>Hand Detector Service</h3>
+                <p>
+                    The <code>HandDetectorService</code> wraps the MediaPipe Hand Landmarker plugin and handles 
+                    frame processing and landmark normalization.
+                </p>
+                
+                <span class="code-label">Dart - Hand Detection</span>
+                <pre><code>Future&lt;List&lt;double&gt;?&gt; processFrame(CameraImage image, int rotation) async {
+  // Detect hands using MediaPipe
+  final hands = _handLandmarker!.detect(image, rotation);
+  
+  if (hands.isEmpty) return null;
+  
+  // Get first hand's 21 landmarks
+  final landmarks = hands.first.landmarks;
+  
+  // Normalize to 63-dimensional feature vector
+  return _normalizeLandmarks(landmarks);
+}</code></pre>
+            </div>
+            
+            <div class="card">
+                <h3>Landmark Normalization</h3>
+                <p>
+                    <strong>Critical:</strong> The normalization in the Flutter app must exactly match the 
+                    preprocessing used during training, or the model will produce incorrect predictions.
+                </p>
+                
+                <div class="card-grid">
+                    <div class="highlight-box">
+                        <h4>Python Training (data_preprocessing.py)</h4>
+                        <pre><code># Normalize relative to wrist
+wrist = landmarks[0]
+landmarks_normalized = landmarks - wrist
+
+# Scale by middle finger MCP
+middle_mcp = landmarks_normalized[9]
+scale = np.linalg.norm(middle_mcp)
+landmarks_normalized /= scale
+
+# Flatten to 63 values
+return landmarks_normalized.flatten()</code></pre>
+                    </div>
+                    
+                    <div class="highlight-box">
+                        <h4>Dart Inference (hand_detector_service.dart)</h4>
+                        <pre><code>// Center at wrist (landmark 0)
+centeredX = rawX.map((x) => x - wristX);
+centeredY = rawY.map((y) => y - wristY);
+centeredZ = rawZ.map((z) => z - wristZ);
+
+// Scale by middle finger MCP distance
+scale = sqrt(middleMcpX² + middleMcpY² + middleMcpZ²);
+normalized = centered / scale;</code></pre>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Classifier Service</h3>
+                <p>
+                    The <code>ClassifierService</code> loads the TFLite model and performs inference on 
+                    normalized landmark features.
+                </p>
+                
+                <span class="code-label">Dart - Classification</span>
+                <pre><code>SignResult classify(List&lt;double&gt; landmarks) {
+  // Prepare input tensor [1, 63]
+  final inputBuffer = [landmarks];
+  
+  // Prepare output tensor [1, 32]
+  final outputBuffer = [List&lt;double&gt;.filled(32, 0.0)];
+  
+  // Run inference
+  _interpreter.run(inputBuffer, outputBuffer);
+  
+  // Find best prediction
+  final predictions = outputBuffer[0];
+  int bestIndex = argmax(predictions);
+  double bestConfidence = predictions[bestIndex];
+  
+  return SignResult(
+    label: _labels[bestIndex],
+    confidence: bestConfidence,
+  );
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- Deduplication Section -->
+        <section id="pipeline">
+            <div class="section-header">
+                <div class="section-icon">🔄</div>
+                <h2>Stability-Based Deduplication</h2>
+            </div>
+            
+            <div class="card">
+                <h3>The Problem</h3>
+                <p>
+                    When translating sign language in real-time, the camera captures many frames per second 
+                    (typically 30 FPS). If we output a letter for every frame, the word "مرحبا" (5 letters) 
+                    would become hundreds of repeated letters.
+                </p>
+                
+                <div class="highlight-box warning">
+                    <strong>Without Deduplication:</strong> مممممممررررررررحححححححببببببباااااااا<br>
+                    <strong>With Deduplication:</strong> مرحبا
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>State Machine</h3>
+                <p>
+                    The deduplication system uses a state machine to track the signing process and emit 
+                    letters only when appropriate.
+                </p>
+                
+                <div class="state-machine">
+                    <div class="state-box">
+                        <div class="state-name">IDLE</div>
+                        <div class="state-desc">No hand detected<br>Waiting for input</div>
+                    </div>
+                    <span class="diagram-arrow">→</span>
+                    <div class="state-box active">
+                        <div class="state-name">SIGNING</div>
+                        <div class="state-desc">Hand detected<br>Accumulating predictions</div>
+                    </div>
+                    <span class="diagram-arrow">→</span>
+                    <div class="state-box">
+                        <div class="state-name">STABLE</div>
+                        <div class="state-desc">Same sign for N frames<br>Letter emitted!</div>
+                    </div>
+                    <span class="diagram-arrow">→</span>
+                    <div class="state-box">
+                        <div class="state-name">COOLDOWN</div>
+                        <div class="state-desc">Waiting for transition<br>to next sign</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Configuration Parameters</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Default</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>stabilityThreshold</code></td>
+                            <td>2 frames</td>
+                            <td>Consecutive frames with same prediction needed to emit</td>
+                        </tr>
+                        <tr>
+                            <td><code>confidenceThreshold</code></td>
+                            <td>0.25</td>
+                            <td>Minimum confidence to consider a prediction valid</td>
+                        </tr>
+                        <tr>
+                            <td><code>bufferSize</code></td>
+                            <td>25</td>
+                            <td>Size of prediction history ring buffer</td>
+                        </tr>
+                        <tr>
+                            <td><code>neutralPoseThreshold</code></td>
+                            <td>0.15</td>
+                            <td>Confidence below which we consider neutral pose</td>
+                        </tr>
+                        <tr>
+                            <td><code>cooldownFrames</code></td>
+                            <td>2</td>
+                            <td>Frames to wait before detecting same letter again</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Integration Flow -->
+        <section>
+            <div class="section-header">
+                <div class="section-icon">⚡</div>
+                <h2>How It All Works Together</h2>
+            </div>
+            
+            <div class="card">
+                <h3>Processing Flow (per frame)</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>1. Camera Captures Frame</h4>
+                        <p>The camera service captures a YUV420 frame from the device camera.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>2. Hand Landmark Detection</h4>
+                        <p>MediaPipe Hand Landmarker processes the frame and extracts 21 3D landmarks (x, y, z) for each detected hand.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>3. Landmark Normalization</h4>
+                        <p>Landmarks are centered at the wrist and scaled by the wrist-to-middle-finger-MCP distance, producing a 63-dimensional feature vector.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>4. TFLite Classification</h4>
+                        <p>The normalized features are fed into the TFLite model, which outputs probabilities for 32 Arabic sign classes.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>5. Deduplication</h4>
+                        <p>The prediction is processed by the state machine. If the same sign is detected for N consecutive frames, the letter is emitted.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>6. Text Display</h4>
+                        <p>Emitted letters are appended to the text display with proper Arabic RTL formatting.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Known Issues Section -->
+        <section id="issues">
+            <div class="section-header">
+                <div class="section-icon">⚠️</div>
+                <h2>Known Issues & Limitations</h2>
+            </div>
+            
+            <div class="card">
+                <h3>Current Challenges</h3>
+                
+                <div class="highlight-box warning">
+                    <h4>Real-World Performance Gap</h4>
+                    <p>
+                        While the model achieves 97.3% validation accuracy on the training dataset, 
+                        real-world performance may be significantly lower due to:
+                    </p>
+                    <ul>
+                        <li><strong>Domain Shift:</strong> Training images may have different lighting, backgrounds, and camera angles than real usage</li>
+                        <li><strong>Z-Coordinate Handling:</strong> The hand_landmarker package may provide different z-coordinate values than MediaPipe Python</li>
+                        <li><strong>Camera Quality:</strong> Webcams and phone cameras have different characteristics than the training dataset cameras</li>
+                        <li><strong>Frame Rate:</strong> Processing speed may vary between devices</li>
+                    </ul>
+                </div>
+                
+                <h4>Potential Improvements</h4>
+                <ul>
+                    <li><strong>Fine-tune on real device data:</strong> Collect and train on data captured from the actual device cameras</li>
+                    <li><strong>Data augmentation:</strong> Add more aggressive augmentation (different backgrounds, lighting conditions)</li>
+                    <li><strong>Temporal modeling:</strong> Use LSTM/GRU to model sign transitions over time</li>
+                    <li><strong>Confidence calibration:</strong> Apply temperature scaling to improve confidence estimates</li>
+                    <li><strong>User adaptation:</strong> Allow fine-tuning on user-specific signing style</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3>Technical Limitations</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Limitation</th>
+                            <th>Impact</th>
+                            <th>Mitigation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Single hand only</td>
+                            <td>Cannot recognize two-handed signs</td>
+                            <td>Increase numHands parameter</td>
+                        </tr>
+                        <tr>
+                            <td>Static signs only</td>
+                            <td>No motion-based sign support</td>
+                            <td>Add temporal feature extraction</td>
+                        </tr>
+                        <tr>
+                            <td>Good lighting required</td>
+                            <td>Poor detection in low light</td>
+                            <td>Add preprocessing (histogram equalization)</td>
+                        </tr>
+                        <tr>
+                            <td>GPU fallback to CPU</td>
+                            <td>Slower on emulators</td>
+                            <td>Expected on real devices with GPU</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Build & Run Section -->
+        <section>
+            <div class="section-header">
+                <div class="section-icon">🚀</div>
+                <h2>Building & Running</h2>
+            </div>
+            
+            <div class="card">
+                <h3>Prerequisites</h3>
+                <ul>
+                    <li>Flutter SDK (3.0+)</li>
+                    <li>Android Studio with Android SDK</li>
+                    <li>Python 3.9+ (for ML training)</li>
+                    <li>Android device or emulator (API 24+)</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3>Build Commands</h3>
+                <span class="code-label">Terminal</span>
+                <pre><code># Install dependencies
+flutter pub get
+
+# Build APK
+flutter build apk
+
+# Run on connected device/emulator
+flutter run
+
+# Build release APK
+flutter build apk --release</code></pre>
+            </div>
+            
+            <div class="card">
+                <h3>Retraining the Model</h3>
+                <span class="code-label">Python (ml_training/)</span>
+                <pre><code># Create virtual environment
+python -m venv venv
+./venv/Scripts/activate  # Windows
+source venv/bin/activate # Linux/Mac
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Preprocess dataset
+python data_preprocessing.py
+
+# Train model
+python train_model.py
+
+# Export to TFLite
+python export_tflite.py</code></pre>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <p>ArSL Translator - Arabic Sign Language to Text Translation System</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+            Built with Flutter, MediaPipe, and TensorFlow Lite
+        </p>
+    </footer>
+</body>
+</html>

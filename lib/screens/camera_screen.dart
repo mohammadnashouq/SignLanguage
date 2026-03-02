@@ -1,12 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:provider/provider.dart';
 import '../services/camera_service.dart';
 import '../services/classifier_service.dart';
 import '../services/deduplication_service.dart';
-import '../services/mediapipe_service.dart';
+import '../services/hand_detector_service.dart';
 import '../widgets/text_display.dart';
 import '../models/sign_result.dart';
+import '../models/recognition_state.dart';
 
 /// Main camera screen for sign language recognition.
 /// 
@@ -23,20 +25,21 @@ class _CameraScreenState extends State<CameraScreen>
     with WidgetsBindingObserver {
   // Services
   late CameraService _cameraService;
-  late MediaPipeService _mediaPipeService;
+  late HandDetectorService _handDetector;
   
   // State
   bool _isInitializing = true;
   String? _errorMessage;
   SignResult? _lastResult;
   bool _isProcessingFrame = false;
+  int _cameraRotation = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _cameraService = CameraService();
-    _mediaPipeService = MediaPipeService();
+    _handDetector = HandDetectorService();
     _initializeCamera();
   }
 
@@ -52,27 +55,40 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _initializeCamera() async {
     try {
+      debugPrint('Starting camera initialization...');
       setState(() {
         _isInitializing = true;
         _errorMessage = null;
       });
 
       // Initialize camera
+      debugPrint('Initializing camera service...');
       await _cameraService.initialize(
         resolution: ResolutionPreset.medium,
         useFrontCamera: true,
       );
+      debugPrint('Camera service initialized');
 
-      // Initialize MediaPipe
-      await _mediaPipeService.initialize();
+      // Get camera rotation for ML Kit
+      _cameraRotation = _cameraService.sensorOrientation;
+      debugPrint('Camera rotation: $_cameraRotation');
+
+      // Initialize hand detector
+      debugPrint('Initializing hand detector...');
+      await _handDetector.initialize();
+      debugPrint('Hand detector initialized');
 
       // Start frame processing
+      debugPrint('Starting frame processing...');
       await _startFrameProcessing();
+      debugPrint('Frame processing started');
 
       setState(() {
         _isInitializing = false;
       });
+      debugPrint('Camera initialization complete');
     } catch (e) {
+      debugPrint('Camera initialization error: $e');
       setState(() {
         _isInitializing = false;
         _errorMessage = 'خطأ في تهيئة الكاميرا: $e';
@@ -81,22 +97,21 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Future<void> _startFrameProcessing() async {
+    debugPrint('Starting frame processing...');
     await _cameraService.startImageStream((CameraImage image) async {
       if (_isProcessingFrame) return;
       _isProcessingFrame = true;
 
       try {
-        // Process frame for hand landmarks
-        final landmarks = await _mediaPipeService.processFrame(image);
+        debugPrint('Processing frame: ${image.width}x${image.height}');
+        // Process frame for hand landmarks using pose detection
+        final landmarks = await _handDetector.processFrame(image, _cameraRotation);
         
-        if (landmarks != null && landmarks.isValid) {
-          // Get landmark features for classifier
-          final features = _mediaPipeService.getLandmarksForClassifier();
-          
-          if (features != null && mounted) {
-            // Classify the sign
+        if (landmarks != null && landmarks.length == 63) {
+          // Classify the sign using the landmarks
+          if (mounted) {
             final classifier = context.read<ClassifierService>();
-            final result = classifier.classifyWithThreshold(features);
+            final result = classifier.classifyWithThreshold(landmarks);
             
             // Process through deduplication
             final deduplication = context.read<DeduplicationService>();
@@ -131,7 +146,7 @@ class _CameraScreenState extends State<CameraScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _cameraService.dispose();
-    _mediaPipeService.dispose();
+    _handDetector.dispose();
     super.dispose();
   }
 

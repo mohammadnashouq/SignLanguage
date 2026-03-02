@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
@@ -18,7 +17,7 @@ class ClassifierService extends ChangeNotifier {
   static const String _modelPath = 'assets/models/arsl_model.tflite';
   static const String _labelsPath = 'assets/models/labels.txt';
   static const int _inputSize = 63; // 21 landmarks * 3 coordinates
-  static const double _defaultConfidenceThreshold = 0.70;
+  static const double _defaultConfidenceThreshold = 0.30;
 
   /// Whether the classifier is initialized
   bool get isInitialized => _isInitialized;
@@ -120,18 +119,17 @@ class ClassifierService extends ChangeNotifier {
     }
 
     try {
-      // Prepare input tensor
-      final input = Float32List.fromList(landmarks);
-      final inputBuffer = input.buffer.asFloat32List().reshape([1, _inputSize]);
+      // Prepare input tensor as 2D array [1, 63]
+      final inputBuffer = [landmarks.map((e) => e.toDouble()).toList()];
 
-      // Prepare output tensor
-      final outputBuffer = List.filled(1 * _labels.length, 0.0).reshape([1, _labels.length]);
+      // Prepare output tensor as 2D array [1, numClasses]
+      final outputBuffer = [List<double>.filled(_labels.length, 0.0)];
 
       // Run inference
       _interpreter!.run(inputBuffer, outputBuffer);
 
       // Get predictions
-      final predictions = outputBuffer[0] as List<double>;
+      final predictions = outputBuffer[0];
       
       // Find best prediction
       int bestIndex = 0;
@@ -143,6 +141,8 @@ class ClassifierService extends ChangeNotifier {
           bestIndex = i;
         }
       }
+
+      debugPrint('Classification result: ${_labels[bestIndex]} (${(bestConfidence * 100).toStringAsFixed(1)}%)');
 
       // Return result
       return SignResult(
@@ -184,18 +184,17 @@ class ClassifierService extends ChangeNotifier {
     }
 
     try {
-      // Prepare input
-      final input = Float32List.fromList(landmarks);
-      final inputBuffer = input.buffer.asFloat32List().reshape([1, _inputSize]);
+      // Prepare input tensor as 2D array [1, 63]
+      final inputBuffer = [landmarks.map((e) => e.toDouble()).toList()];
 
-      // Prepare output
-      final outputBuffer = List.filled(1 * _labels.length, 0.0).reshape([1, _labels.length]);
+      // Prepare output tensor as 2D array [1, numClasses]
+      final outputBuffer = [List<double>.filled(_labels.length, 0.0)];
 
       // Run inference
       _interpreter!.run(inputBuffer, outputBuffer);
 
       // Get predictions with indices
-      final predictions = outputBuffer[0] as List<double>;
+      final predictions = outputBuffer[0];
       final indexed = predictions.asMap().entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));
 
@@ -237,25 +236,3 @@ class ClassifierService extends ChangeNotifier {
   }
 }
 
-/// Extension for reshaping lists (similar to numpy reshape)
-extension ListReshape on List {
-  List reshape(List<int> shape) {
-    if (shape.length == 1) {
-      return this;
-    }
-    
-    if (shape.length == 2) {
-      final rows = shape[0];
-      final cols = shape[1];
-      final result = <List>[];
-      
-      for (int i = 0; i < rows; i++) {
-        result.add(sublist(i * cols, (i + 1) * cols));
-      }
-      
-      return result;
-    }
-    
-    throw UnsupportedError('Only 1D and 2D reshape supported');
-  }
-}

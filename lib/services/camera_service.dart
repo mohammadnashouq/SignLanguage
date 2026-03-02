@@ -31,6 +31,9 @@ class CameraService extends ChangeNotifier {
   /// Available cameras
   List<CameraDescription>? get cameras => _cameras;
 
+  /// Camera sensor orientation (for ML Kit rotation)
+  int get sensorOrientation => _controller?.description.sensorOrientation ?? 0;
+
   /// Initialize the camera service
   Future<void> initialize({
     ResolutionPreset resolution = ResolutionPreset.medium,
@@ -60,7 +63,7 @@ class CameraService extends ChangeNotifier {
         selectedCamera,
         resolution,
         enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.nv21, // Best for ML processing on Android
+        imageFormatGroup: ImageFormatGroup.yuv420, // Required for hand_landmarker
       );
 
       // Initialize controller
@@ -88,6 +91,7 @@ class CameraService extends ChangeNotifier {
     }
 
     _onFrame = onFrame;
+    debugPrint('Starting camera image stream...');
     
     await _controller!.startImageStream((CameraImage image) {
       // Skip if already processing to maintain frame rate
@@ -101,6 +105,7 @@ class CameraService extends ChangeNotifier {
         _isProcessing = false;
       }
     });
+    debugPrint('Camera image stream started');
   }
 
   /// Stop streaming camera frames
@@ -142,7 +147,7 @@ class CameraService extends ChangeNotifier {
       newCamera,
       ResolutionPreset.medium,
       enableAudio: false,
-      imageFormatGroup: ImageFormatGroup.nv21,
+      imageFormatGroup: ImageFormatGroup.yuv420,
     );
 
     await _controller!.initialize();
